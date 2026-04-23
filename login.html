@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Login</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-gradient-to-br from-indigo-300 to-blue-200 flex items-center justify-center h-screen">
+
+<div class="bg-white p-6 rounded-xl shadow-lg w-80">
+  <h2 class="text-xl font-bold mb-4 text-center">🔐 Login</h2>
+
+  <input id="email" placeholder="Email" class="border p-2 w-full mb-3 rounded">
+  <input id="password" type="password" placeholder="Password" class="border p-2 w-full mb-3 rounded">
+
+  <button onclick="login()" class="bg-indigo-500 text-white w-full p-2 rounded">
+    Login
+  </button>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-app.js";
+import { getAuth, signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-auth.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyBtrPLHITnccPvM4QcG6QLw1ZwBSZ-aPh4",
+  authDomain: "attendance-system-a5e4c.firebaseapp.com",
+  projectId: "attendance-system-a5e4c"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+
+window.login = async () => {
+  try {
+    const user = await signInWithEmailAndPassword(auth, email.value, password.value);
+
+    if (user.user.email === "admin@gmail.com") {
+      localStorage.setItem("role", "admin");
+    } else {
+      localStorage.setItem("role", "student");
+    }
+
+    window.location.href = "index.html";
+  } catch {
+    alert("Invalid login");
+  }
+};
+</script>
+
+</body>
+</html>

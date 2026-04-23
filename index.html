@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Attendance System</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-gray-100">
+
+<div class="flex">
+
+<!-- Sidebar -->
+<div class="w-64 bg-indigo-600 text-white min-h-screen p-5">
+  <h2 class="text-xl font-bold mb-4">📊 Dashboard</h2>
+  <p id="userRole"></p>
+
+  <button onclick="logout()" class="bg-red-500 w-full p-2 mt-4 rounded">
+    Logout
+  </button>
+</div>
+
+<!-- Main -->
+<div class="flex-1 p-6">
+
+<h1 class="text-2xl font-bold mb-4">Attendance System</h1>
+
+<!-- ✅ Attendance (STUDENT ONLY) -->
+<div id="attendanceSection">
+  <input id="name" placeholder="Name" class="border p-2 mr-2">
+  <input id="roll" placeholder="Roll" class="border p-2 mr-2">
+  <button onclick="markAttendance()" class="bg-indigo-500 text-white p-2 rounded">Mark</button>
+
+  <table class="w-full bg-white mt-3">
+    <thead class="bg-indigo-500 text-white">
+      <tr><th>Name</th><th>Roll</th><th>Date</th></tr>
+    </thead>
+    <tbody id="tableBody"></tbody>
+  </table>
+</div>
+
+<!-- ✅ Assignment Input (STUDENT ONLY) -->
+<div id="assignmentInputSection">
+  <h2 class="mt-6 font-bold">Assignments</h2>
+  <input id="assignment" placeholder="Assignment Title" class="border p-2 mr-2">
+  <button onclick="submitAssignment()" class="bg-green-500 text-white p-2 rounded">Submit</button>
+</div>
+
+<!-- ✅ Assignment Table (ALL) -->
+<table class="w-full bg-white mt-4">
+  <thead class="bg-green-500 text-white">
+    <tr>
+      <th>Name</th>
+      <th>Assignment</th>
+      <th>Status</th>
+      <th>Grade</th>
+      <th>Comment</th>
+      <th>Time</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody id="assignmentTable"></tbody>
+</table>
+
+<!-- ✅ History (STUDENT ONLY) -->
+<div id="historySection">
+  <h2 class="mt-6 font-bold">📜 History</h2>
+  <ul id="timeline" class="bg-white p-4 rounded mt-2"></ul>
+</div>
+
+</div>
+</div>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
