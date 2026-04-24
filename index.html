@@ -12,61 +12,157 @@
 <!-- Sidebar -->
 <div class="w-64 bg-indigo-600 text-white min-h-screen p-5">
   <h2 class="text-xl font-bold mb-4">📊 Dashboard</h2>
-  <p id="userRole"></p>
+  <p id="userRole" class="font-semibold"></p>
+  <p id="studentInfo" class="text-sm mt-1 bg-indigo-500 p-2 rounded whitespace-pre-line"></p>
 
-  <button onclick="logout()" class="bg-red-500 w-full p-2 mt-4 rounded">
-    Logout
+  <div id="adminNav" class="hidden mt-4 border-t border-indigo-400 pt-4">
+    <h3 class="text-sm font-bold mb-2">👑 Admin Controls</h3>
+    
+    <!-- Attendance Toggle -->
+    <div class="mb-3 p-3 bg-indigo-500 rounded">
+      <label class="text-sm font-medium">Attendance Status:</label>
+      <p id="attendanceStatus" class="font-bold text-lg"></p>
+      
+      <div id="timerDisplay" class="hidden mt-2 bg-yellow-300 text-yellow-900 p-2 rounded text-center font-bold text-sm"></div>
+      
+      <div class="mt-2">
+        <label class="text-xs block mb-1">Set Date:</label>
+        <input type="date" id="adminDateSelect" class="w-full p-1.5 rounded text-gray-800 text-sm">
+      </div>
+      
+      <div class="mt-2">
+        <label class="text-xs block mb-1">Auto-close after (minutes):</label>
+        <div class="flex gap-2">
+          <input type="number" id="timerMinutes" placeholder="0 = manual" 
+                 class="w-full p-1.5 rounded text-gray-800 text-sm" min="0" value="0">
+        </div>
+        <p class="text-xs text-indigo-200 mt-1">Set 0 for manual close only</p>
+      </div>
+      
+      <button onclick="toggleAttendance()" id="toggleAttendanceBtn" 
+              class="w-full bg-white text-indigo-600 p-2 rounded text-sm font-bold mt-2 hover:bg-gray-100 transition-colors">
+        Enable Attendance
+      </button>
+    </div>
+    
+    <button onclick="showSection('students')" class="w-full text-left p-2 hover:bg-indigo-500 rounded mb-1 transition-colors">
+      📋 All Students
+    </button>
+    <button onclick="showSection('allAttendance')" class="w-full text-left p-2 hover:bg-indigo-500 rounded mb-1 transition-colors">
+      📅 Attendance Records
+    </button>
+    <button onclick="showSection('createAssignment')" class="w-full text-left p-2 hover:bg-indigo-500 rounded mb-1 transition-colors">
+      📝 Assignments
+    </button>
+    <button onclick="showSection('manageStudents')" class="w-full text-left p-2 hover:bg-indigo-500 rounded mb-1 transition-colors">
+      ⚙️ Manage Students
+    </button>
+  </div>
+
+  <button onclick="logout()" class="bg-red-500 w-full p-2 mt-4 rounded hover:bg-red-600 transition-colors">
+    🚪 Logout
   </button>
 </div>
 
-<!-- Main -->
+<!-- Main Content -->
 <div class="flex-1 p-6">
 
-<h1 class="text-2xl font-bold mb-4">Attendance System</h1>
+<h1 class="text-2xl font-bold mb-4 text-gray-800">Attendance System</h1>
 
-<!-- ✅ Attendance (STUDENT ONLY) -->
+<div id="attendanceBanner" class="hidden p-3 rounded mb-4 text-center font-bold"></div>
+
+<!-- Student Attendance Section -->
 <div id="attendanceSection">
-  <input id="name" placeholder="Name" class="border p-2 mr-2">
-  <input id="roll" placeholder="Roll" class="border p-2 mr-2">
-  <button onclick="markAttendance()" class="bg-indigo-500 text-white p-2 rounded">Mark</button>
+  <div id="attendanceStats" class="bg-white p-6 rounded-lg shadow mb-6">
+    <h2 class="text-xl font-bold mb-4 text-gray-700">📊 Your Attendance Overview</h2>
+    <div class="grid grid-cols-3 gap-4 text-center">
+      <div class="bg-blue-50 p-4 rounded-lg">
+        <p class="text-3xl font-bold text-blue-600" id="totalDays">0</p>
+        <p class="text-sm text-gray-600 mt-1">Total Classes</p>
+      </div>
+      <div class="bg-green-50 p-4 rounded-lg">
+        <p class="text-3xl font-bold text-green-600" id="presentDays">0</p>
+        <p class="text-sm text-gray-600 mt-1">Present</p>
+      </div>
+      <div class="bg-purple-50 p-4 rounded-lg">
+        <p class="text-3xl font-bold text-purple-600" id="attendancePercent">0%</p>
+        <p class="text-sm text-gray-600 mt-1">Percentage</p>
+      </div>
+    </div>
+  </div>
 
-  <table class="w-full bg-white mt-3">
-    <thead class="bg-indigo-500 text-white">
-      <tr><th>Name</th><th>Roll</th><th>Date</th></tr>
-    </thead>
-    <tbody id="tableBody"></tbody>
-  </table>
+  <button onclick="markAttendance()" id="markAttendanceBtn" 
+          class="bg-indigo-500 text-white p-3 rounded-lg text-lg w-full mb-6 hover:bg-indigo-600 transition-colors">
+    📝 Mark Today's Attendance
+  </button>
+  
+  <p id="todayStatus" class="mt-2 text-center font-bold mb-4"></p>
+
+  <h3 class="font-bold text-lg mb-3 text-gray-700">📜 Attendance History</h3>
+  <div class="bg-white rounded-lg shadow overflow-hidden">
+    <table class="w-full">
+      <thead class="bg-indigo-500 text-white">
+        <tr><th class="p-3 text-left">Date</th><th class="p-3 text-left">Status</th></tr>
+      </thead>
+      <tbody id="tableBody"></tbody>
+    </table>
+  </div>
 </div>
 
-<!-- ✅ Assignment Input (STUDENT ONLY) -->
-<div id="assignmentInputSection">
-  <h2 class="mt-6 font-bold">Assignments</h2>
-  <input id="assignment" placeholder="Assignment Title" class="border p-2 mr-2">
-  <button onclick="submitAssignment()" class="bg-green-500 text-white p-2 rounded">Submit</button>
+<!-- Student Assignments Section -->
+<div id="assignmentSection" class="hidden">
+  <h2 class="text-xl font-bold mb-4 text-gray-800">📝 Your Assignments</h2>
+  <div id="studentAssignmentsList" class="space-y-3"></div>
 </div>
 
-<!-- ✅ Assignment Table (ALL) -->
-<table class="w-full bg-white mt-4">
-  <thead class="bg-green-500 text-white">
-    <tr>
-      <th>Name</th>
-      <th>Assignment</th>
-      <th>Status</th>
-      <th>Grade</th>
-      <th>Comment</th>
-      <th>Time</th>
-      <th>Action</th>
-    </tr>
-  </thead>
-  <tbody id="assignmentTable"></tbody>
-</table>
-
-<!-- ✅ History (STUDENT ONLY) -->
-<div id="historySection">
-  <h2 class="mt-6 font-bold">📜 History</h2>
-  <ul id="timeline" class="bg-white p-4 rounded mt-2"></ul>
+<!-- Admin Sections -->
+<div id="allStudentsSection" class="hidden">
+  <h2 class="text-xl font-bold mb-4 text-gray-800">👥 Today's Attendance Status</h2>
+  <div class="bg-white rounded-lg shadow overflow-hidden">
+    <table class="w-full">
+      <thead class="bg-purple-500 text-white">
+        <tr><th class="p-3 text-left">Name</th><th class="p-3 text-left">Roll</th><th class="p-3 text-left">Email</th><th class="p-3 text-left">Status</th></tr>
+      </thead>
+      <tbody id="allStudentsTable"></tbody>
+    </table>
+  </div>
 </div>
 
+<div id="allAttendanceSection" class="hidden">
+  <h2 class="text-xl font-bold mb-4 text-gray-800">📅 Complete Attendance Records</h2>
+  <button onclick="clearOldAttendance()" class="bg-red-500 text-white px-4 py-2 rounded-lg mb-4 hover:bg-red-600 transition-colors">
+    🗑️ Clear Invalid Records
+  </button>
+  <div class="bg-white rounded-lg shadow overflow-hidden">
+    <table class="w-full">
+      <tbody id="allAttendanceTable"></tbody>
+    </table>
+  </div>
+</div>
+
+<div id="createAssignmentSection" class="hidden">
+  <h2 class="text-xl font-bold mb-4 text-gray-800">📝 Create New Assignment</h2>
+  <div class="bg-white p-6 rounded-lg shadow">
+    <input id="assignmentTitle" placeholder="Assignment Title" class="border p-3 w-full mb-3 rounded-lg">
+    <textarea id="assignmentDesc" placeholder="Description (optional)" class="border p-3 w-full mb-3 rounded-lg" rows="3"></textarea>
+    <input id="assignmentDeadline" type="date" class="border p-3 w-full mb-3 rounded-lg">
+    <button onclick="createAssignment()" class="bg-green-500 text-white px-6 py-2 rounded-lg hover:bg-green-600 transition-colors">
+      📝 Create Assignment
+    </button>
+  </div>
+  
+  <h3 class="font-bold text-lg mt-6 mb-3 text-gray-700">Existing Assignments</h3>
+  <div id="adminAssignmentsList" class="space-y-3"></div>
+</div>
+
+<div id="manageStudentsSection" class="hidden">
+  <div class="flex flex-wrap gap-3 items-center mb-4">
+    <h2 class="text-xl font-bold text-gray-800">⚙️ Manage Students</h2>
+    <input type="text" id="studentSearch" placeholder="🔍 Search by name, enrollment, email..." 
+           class="border p-2 rounded flex-1 min-w-[200px]" onkeyup="filterStudents()">
+  </div>
+  <div id="manageStudentsList" class="space-y-3"></div>
+</div>
 </div>
 </div>
 

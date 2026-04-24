@@ -1,26 +1,59 @@
 <!DOCTYPE html>
 <html>
 <head>
-  <title>Login</title>
+  <title>Login - Attendance System</title>
   <script src="https://cdn.tailwindcss.com"></script>
 </head>
 
 <body class="bg-gradient-to-br from-indigo-300 to-blue-200 flex items-center justify-center h-screen">
 
 <div class="bg-white p-6 rounded-xl shadow-lg w-80">
-  <h2 class="text-xl font-bold mb-4 text-center">🔐 Login</h2>
+  <h2 class="text-xl font-bold mb-4 text-center">🔐 Attendance System</h2>
+
+  <!-- Role selection tabs -->
+  <div class="flex bg-gray-100 rounded-lg p-1 mb-4">
+    <button id="studentTab" onclick="switchRole('student')" 
+            class="flex-1 py-2 text-sm rounded-md bg-white shadow">
+      🎓 Student
+    </button>
+    <button id="adminTab" onclick="switchRole('admin')" 
+            class="flex-1 py-2 text-sm rounded-md text-gray-600">
+      👑 Admin
+    </button>
+  </div>
+
+  <!-- Student registration fields -->
+  <div id="registrationFields" class="hidden">
+    <input id="regName" placeholder="Full Name" class="border p-2 w-full mb-3 rounded">
+    <input id="regRoll" placeholder="Roll Number" class="border p-2 w-full mb-3 rounded">
+  </div>
 
   <input id="email" placeholder="Email" class="border p-2 w-full mb-3 rounded">
   <input id="password" type="password" placeholder="Password" class="border p-2 w-full mb-3 rounded">
 
-  <button onclick="login()" class="bg-indigo-500 text-white w-full p-2 rounded">
+  <button onclick="login()" class="bg-indigo-500 text-white w-full p-2 rounded mb-2 hover:bg-indigo-600">
     Login
   </button>
+  
+  <button id="registerBtn" onclick="register()" 
+          class="bg-green-500 text-white w-full p-2 rounded hover:bg-green-600 hidden">
+    Register New Account
+  </button>
+  
+  <p class="text-xs text-center mt-2">
+    <span id="toggleText" class="text-blue-500 cursor-pointer hover:underline" onclick="toggleMode()">
+      Don't have an account? Register
+    </span>
+  </p>
+
+  <p id="errorMsg" class="text-red-500 text-sm mt-2 text-center hidden"></p>
+  <p id="successMsg" class="text-green-500 text-sm mt-2 text-center hidden"></p>
 </div>
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-app.js";
-import { getAuth, signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-auth.js";
+import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-auth.js";
+import { getFirestore, doc, setDoc } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-firestore.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyBtrPLHITnccPvM4QcG6QLw1ZwBSZ-aPh4",
@@ -30,20 +63,164 @@ const firebaseConfig = {
 
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
+const db = getFirestore(app);
+
+const ADMIN_EMAIL = "teacher@gmail.com";
+const ADMIN_PASSWORD = "Teach@2026";
+
+let currentRole = "student";
+let isRegisterMode = false;
+
+window.switchRole = (role) => {
+  currentRole = role;
+  const studentTab = document.getElementById("studentTab");
+  const adminTab = document.getElementById("adminTab");
+  
+  if (role === "student") {
+    studentTab.className = "flex-1 py-2 text-sm rounded-md bg-white shadow";
+    adminTab.className = "flex-1 py-2 text-sm rounded-md text-gray-600";
+    document.getElementById("email").placeholder = "student@example.com";
+    document.getElementById("registerBtn").classList.remove("hidden");
+    document.getElementById("toggleText").parentElement.classList.remove("hidden");
+  } else {
+    adminTab.className = "flex-1 py-2 text-sm rounded-md bg-white shadow";
+    studentTab.className = "flex-1 py-2 text-sm rounded-md text-gray-600";
+    document.getElementById("email").placeholder = "admin@school.com";
+    document.getElementById("registerBtn").classList.add("hidden");
+    document.getElementById("toggleText").parentElement.classList.add("hidden");
+    document.getElementById("registrationFields").classList.add("hidden");
+    isRegisterMode = false;
+    resetLoginButton();
+  }
+  
+  hideMessages();
+};
+
+window.toggleMode = () => {
+  isRegisterMode = !isRegisterMode;
+  const registerBtn = document.getElementById("registerBtn");
+  const toggleText = document.getElementById("toggleText");
+  const regFields = document.getElementById("registrationFields");
+  const loginBtn = document.querySelector("button[onclick='login()']");
+  
+  if (isRegisterMode) {
+    regFields.classList.remove("hidden");
+    registerBtn.classList.remove("hidden");
+    loginBtn.classList.add("hidden");
+    toggleText.textContent = "Already have an account? Login";
+  } else {
+    regFields.classList.add("hidden");
+    registerBtn.classList.add("hidden");
+    loginBtn.classList.remove("hidden");
+    toggleText.textContent = "Don't have an account? Register";
+  }
+  
+  hideMessages();
+};
+
+function resetLoginButton() {
+  const loginBtn = document.querySelector("button[onclick='login()']");
+  const registerBtn = document.getElementById("registerBtn");
+  const regFields = document.getElementById("registrationFields");
+  
+  loginBtn.classList.remove("hidden");
+  registerBtn.classList.add("hidden");
+  regFields.classList.add("hidden");
+  document.getElementById("toggleText").textContent = "Don't have an account? Register";
+  isRegisterMode = false;
+}
+
+function hideMessages() {
+  document.getElementById("errorMsg").classList.add("hidden");
+  document.getElementById("successMsg").classList.add("hidden");
+}
+
+window.register = async () => {
+  const name = document.getElementById("regName").value.trim();
+  const roll = document.getElementById("regRoll").value.trim();
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value;
+  const errorMsg = document.getElementById("errorMsg");
+  const successMsg = document.getElementById("successMsg");
+  
+  hideMessages();
+  
+  if (!name || !roll || !email || !password) {
+    errorMsg.textContent = "❌ Please fill all fields";
+    errorMsg.classList.remove("hidden");
+    return;
+  }
+  
+  if (password.length < 6) {
+    errorMsg.textContent = "❌ Password must be at least 6 characters";
+    errorMsg.classList.remove("hidden");
+    return;
+  }
+  
+  try {
+    const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+    
+    await setDoc(doc(db, "students", userCredential.user.uid), {
+      name: name,
+      roll: roll,
+      email: email,
+      password: password,
+      createdAt: new Date().toISOString()
+    });
+    
+    successMsg.textContent = "✅ Account created! You can now login";
+    successMsg.classList.remove("hidden");
+    
+    resetLoginButton();
+    document.getElementById("regName").value = "";
+    document.getElementById("regRoll").value = "";
+    document.getElementById("password").value = "";
+    
+  } catch (error) {
+    errorMsg.textContent = "❌ " + error.message;
+    errorMsg.classList.remove("hidden");
+  }
+};
 
 window.login = async () => {
-  try {
-    const user = await signInWithEmailAndPassword(auth, email.value, password.value);
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value;
+  const errorMsg = document.getElementById("errorMsg");
+  
+  errorMsg.classList.add("hidden");
 
-    if (user.user.email === "admin@gmail.com") {
+  if (currentRole === "admin") {
+    if (email === ADMIN_EMAIL && password === ADMIN_PASSWORD) {
       localStorage.setItem("role", "admin");
+      window.location.href = "index.html";
     } else {
-      localStorage.setItem("role", "student");
+      errorMsg.textContent = "❌ Invalid admin credentials";
+      errorMsg.classList.remove("hidden");
     }
+    return;
+  }
 
+  try {
+    const userCredential = await signInWithEmailAndPassword(auth, email, password);
+    
+    if (userCredential.user.email === ADMIN_EMAIL) {
+      await auth.signOut();
+      errorMsg.textContent = "❌ Please use Admin tab for admin login";
+      errorMsg.classList.remove("hidden");
+      return;
+    }
+    
+    localStorage.setItem("role", "student");
     window.location.href = "index.html";
-  } catch {
-    alert("Invalid login");
+  } catch (error) {
+    if (error.code === "auth/user-not-found") {
+      errorMsg.textContent = "❌ No account found. Register first.";
+    } else if (error.code === "auth/wrong-password") {
+      errorMsg.textContent = "❌ Incorrect password";
+    } else {
+      errorMsg.textContent = "❌ " + error.message;
+    }
+    errorMsg.classList.remove("hidden");
   }
 };
 </script>
